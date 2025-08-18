@@ -118,6 +118,23 @@ class PaymentProof(Base):
 
 # ===== APP / DB =====
 app = FastAPI(title="Rental Settlement API")
+from fastapi.middleware.cors import CORSMiddleware
+import os, json
+
+origins_env = os.getenv("CORS_ORIGINS", "")
+try:
+    origins = json.loads(origins_env) if origins_env else ["*"]
+except Exception:
+    origins = [o.strip() for o in origins_env.split(",") if o.strip()] or ["*"]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 security = HTTPBearer()
 
 def init_db(): Base.metadata.create_all(engine)
